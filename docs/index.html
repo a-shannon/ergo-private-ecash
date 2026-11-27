@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ergo Private eCash — Linkable Ring Signature &amp; AI Voucher Visualizer</title>
+  <style>
+    :root {
+      --bg: #071318; --panel: #0d1f28; --panel2: #112935; --border: #1e4254;
+      --text: #e6f7f2; --muted: #8cb4c2; --accent: #10b981; --cyan: #38bdf8;
+      --bad: #ef4444; --gold: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top right, #0f3a40 0%, var(--bg) 58%); color: var(--text); line-height: 1.55; }
+    header { padding: 26px 24px 18px; border-bottom: 1px solid var(--border); background: rgba(7,19,24,0.88); }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge.cyan { background: rgba(56,189,248,0.14); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .sub { color: var(--muted); margin: 0; max-width: 840px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 16px; }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .metric .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric .v { font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .metric .s { font-size: 12px; color: #6ee7b7; }
+    main { max-width: 1120px; margin: 22px auto 48px; padding: 0 24px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--panel2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card h2, .card h3 { margin-top: 0; }
+    .ring-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .member { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; cursor: pointer; font-size: 12.5px; }
+    .member.real { border-color: var(--accent); background: rgba(16,185,129,0.18); }
+    .member.observer { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+    .member .prob { font-family: var(--mono); font-weight: 800; font-size: 15px; margin-top: 4px; }
+    .btn { background: var(--accent); color: #052e16; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 800; cursor: pointer; font-size: 13px; }
+    .btn.sec { background: #1e4254; color: var(--text); }
+    .btn.bad { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    code, pre { font-family: var(--mono); font-size: 12.5px; }
+    pre { background: #050e12; border: 1px solid #163240; border-radius: 10px; padding: 12px; white-space: pre-wrap; word-break: break-word; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill.pass { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .pill.fail { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px; border-top: 1px solid var(--border); }
+    a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">Zero-SNARK Linkable Ring Signatures</span>
+      <span class="badge cyan">AvlTree InsertOnly (0x01) Nullifiers</span>
+      <span class="badge">2 / 2 Exact on ergo-6.0.3.jar</span>
+    </div>
+    <h1>Ergo Private eCash — What the Chain Observer Sees vs Reality</h1>
+    <p class="sub">
+      Explore how Ergo's native <code>atLeast(1, ring.map(proveDHTuple(G, H, pk, I)))</code> hides the spender inside an 8-member anonymity ring while mathematically guaranteeing every depositor can withdraw at most once—and letting AI agents pay API invoices gaslessly!
+    </p>
+    <div class="metrics">
+      <div class="metric"><div class="k">RingNotePool (1-of-8)</div><div class="v">448 B proof</div><div class="s">574 B tree · 6,217 cost (0.62%)</div></div>
+      <div class="metric"><div class="k">AnonymousAgentVoucher (1-of-4)</div><div class="v">224 B proof</div><div class="s">599 B tree · 3,355 cost (0.34%)</div></div>
+      <div class="metric"><div class="k">Double-Spend Defense</div><div class="v">InsertOnly 0x01</div><div class="s">33-byte AVL+ key-image set</div></div>
+      <div class="metric"><div class="k">Trusted Setup / SNARKs</div><div class="v">ZERO</div><div class="s">NUMS H on secp256k1</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid2">
+    <div class="card">
+      <h2>1. 8-Member Anonymity Ring (10 ERG Fixed Notes)</h2>
+      <p style="color:var(--muted); font-size:13.5px;">
+        Click any depositor to act as the secret spender, then toggle <strong>Observer View</strong> vs <strong>Spender Reality</strong> to compare what appears on Ergo L1!
+      </p>
+      <div class="btn-row">
+        <button class="btn" id="view-btn" onclick="toggleView()">Viewing: PUBLIC OBSERVER (12.5% uniform)</button>
+        <button class="btn sec" onclick="doWithdraw()">Execute Anonymous 10 ERG Withdrawal</button>
+      </div>
+      <div id="ring-grid" class="ring-grid"></div>
+      <div class="btn-row">
+        <button class="btn bad" onclick="attack('double')">Attack: Double-Spend Same KeyImage</button>
+        <button class="btn bad" onclick="attack('fakeki')">Attack: Forge Alternate KeyImage I'</button>
+        <button class="btn bad" onclick="attack('outsider')">Attack: Outsider Non-Member</button>
+        <button class="btn bad" onclick="attack('skim')">Attack: Relayer Skims &gt; maxFee</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Sigma v6 Consensus Trace</h2>
+      <div id="verdict" style="margin-bottom:8px;"></div>
+      <pre id="log"></pre>
+      <h3 style="margin-top:16px;">3. Anonymous AI Agent Voucher (Gasless API Call)</h3>
+      <p style="color:var(--muted); font-size:13px;">
+        An autonomous AI agent pays an LLM API provider <code>1.998 ERG</code> + <code>0.002 ERG</code> Babel/relayer fee with invoice hash <code>R4 = serviceRequestHash</code>—zero personal fee-UTXO linkage!
+      </p>
+      <div class="btn-row">
+        <button class="btn" onclick="agentRedeem(true)">Redeem Agent Voucher (With R4 Invoice Hash)</button>
+        <button class="btn bad" onclick="agentRedeem(false)">Attack: Omit R4 Invoice Hash</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Reference Specification &amp; Privacy Visualizer · <a href="https://github.com/a-shannon/ergo-private-ecash">github.com/a-shannon/ergo-private-ecash</a> · MIT License · Not audited for live mainnet funds.
+</footer>
+
+<script>
+const RING = [
+  { id: 0, label: 'Depositor #1', pk: '02a1..4f10', ki: '039c..881a' },
+  { id: 1, label: 'Depositor #2', pk: '03b7..2291', ki: '0214..c7b0' },
+  { id: 2, label: 'Depositor #3', pk: '028e..a90c', ki: '02d8..41ef' },
+  { id: 3, label: 'Depositor #4', pk: '0344..7d32', ki: '03ab..0052' },
+  { id: 4, label: 'Depositor #5', pk: '02f0..11e8', ki: '037e..99d1' },
+  { id: 5, label: 'Depositor #6', pk: '03c1..65bb', ki: '025a..3304' },
+  { id: 6, label: 'Depositor #7', pk: '026b..e477', ki: '03f3..1c6e' },
+  { id: 7, label: 'Depositor #8', pk: '0319..90aa', ki: '0281..77de' }
+];
+let realSpender = 4;
+let observerMode = true;
+let spentNullifiers = new Set();
+
+function renderRing() {
+  const g = document.getElementById('ring-grid');
+  g.innerHTML = '';
+  RING.forEach(m => {
+    const d = document.createElement('div');
+    const isReal = m.id === realSpender;
+    d.className = 'member ' + (observerMode ? 'observer' : (isReal ? 'real' : ''));
+    d.onclick = () => { realSpender = m.id; renderRing(); };
+    d.innerHTML = `<strong>${m.label}</strong><br><code>${m.pk}</code><div class="prob">${observerMode ? '12.5%' : (isReal ? 'REAL (100%)' : 'Decoy (sim)')}</div>`;
+    g.appendChild(d);
+  });
+  document.getElementById('view-btn').textContent = observerMode
+    ? 'Viewing: PUBLIC OBSERVER (12.5% uniform)'
+    : `Viewing: PRIVATE SPENDER (Real = Depositor #${realSpender + 1})`;
+}
+
+function toggleView() { observerMode = !observerMode; renderRing(); }
+
+function setTrace(ok, title, body) {
+  document.getElementById('verdict').innerHTML = `<span class="pill ${ok ? 'pass' : 'fail'}">${title}</span>`;
+  document.getElementById('log').textContent = body;
+}
+
+function doWithdraw() {
+  const m = RING[realSpender];
+  if (spentNullifiers.has(m.ki)) {
+    setTrace(false, 'REJECTED · InsertOnly AvlTree Nullifier Collision!',
+      `Depositor #${m.id + 1}'s deterministic Key Image I = ${m.ki} is ALREADY in R5: AvlTree (0x01)!\nDouble-spend blocked without ever revealing which ring member attempted it.`);
+    return;
+  }
+  spentNullifiers.add(m.ki);
+  setTrace(true, '1-OF-8 LINKABLE RING WITHDRAWAL ACCEPTED · 448 B Proof · BlockCost = 6,217 (0.62%)',
+    `Publicly visible on Ergo L1:\n` +
+    `  Key Image I = ${m.ki} (nullifier blake2b256(I) inserted into InsertOnly AvlTree)\n` +
+    `  Ring Proof  = 448 B Sigma CTHRESHOLD(1, 8 proveDHTuple branches)\n` +
+    `  OUTPUTS(1)  = 9.995 ERG -> fresh recipient address\n` +
+    `  OUTPUTS(2)  = 0.005 ERG -> gasless relayer fee (ZERO personal fee-UTXO link!)\n` +
+    `Chain observer certainty: 1 / 8 = 12.5% across all 8 depositors!`);
+}
+
+function attack(kind) {
+  if (kind === 'double') {
+    const m = RING[realSpender];
+    spentNullifiers.add(m.ki);
+    setTrace(false, 'BLOCKED · Double-Spend Same KeyImage Rejected by AvlTree (0x01)',
+      `nullifiers.insert((blake2b256(${m.ki}), 0x01), proof) returned None!\nBecause treeFlags == InsertOnly (0x01), spent key images can never be re-inserted or removed.`);
+  } else if (kind === 'fakeki') {
+    setTrace(false, 'BLOCKED · Forged Alternative KeyImage I\' Fails proveDHTuple Soundness',
+      `Spender tried to submit random fresh point I' != x * poolH to bypass the AVL+ nullifier.\nEvery branch proveDHTuple(G, H, pk_i, I') failed: log_G(pk_i) != log_H(I')!`);
+  } else if (kind === 'outsider') {
+    setTrace(false, 'BLOCKED · Outsider Key Not in Ring',
+      `Attacker secret x_out does not match any pk_i in R4 (ringPks).\natLeast(1, ringPks.map(proveDHTuple)) cannot produce a valid witness -> REJECTED!`);
+  } else if (kind === 'skim') {
+    setTrace(false, 'BLOCKED · Relayer Fee Exceeds maxRelayerFee',
+      `Relayer attempted feeVar = maxFee + 1 nanoERG.\nPredicate feeVar <= maxFee reduced to FALSE — recipient payout protected!`);
+  }
+}
+
+function agentRedeem(withReceipt) {
+  if (withReceipt) {
+    setTrace(true, 'AI AGENT VOUCHER REDEEMED GASLESSLY · 224 B Proof · BlockCost = 3,355 (0.34%)',
+      `1-of-4 Linkable Ring Signature verified!\n  OUTPUTS(1) = 1.998 ERG -> API Provider\n  OUTPUTS(1).R4 = blake2b256("API_INVOICE:LLM_INFERENCE:JOB_9921") (32B receipt bound!)\n  Babel/Relayer fee = 0.002 ERG deducted directly from voucher — agent wallet NEVER touched!`);
+  } else {
+    setTrace(false, 'BLOCKED · Missing 32-Byte Service Request Receipt in OUTPUTS(1).R4',
+      `AnonymousAgentVoucherScript enforces OUTPUTS(1).R4[Coll[Byte]].size == 32 so every API payment cryptographically binds its invoice hash!`);
+  }
+}
+
+renderRing();
+doWithdraw();
+</script>
+</body>
+</html>

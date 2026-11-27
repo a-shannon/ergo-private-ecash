@@ -1,0 +1,69 @@
+# Ergo Private eCash — Native Linkable Ring Signatures & Anonymous AI Agent Vouchers
+
+> **Zero-SNARK, zero-trusted-setup Linkable Ring Signature (LRS) privacy pools and gasless anonymous AI agent API vouchers running natively on Ergo Sigma v6 (`treeVersion = 3`).**
+
+[![CI](https://github.com/a-shannon/ergo-private-ecash/actions/workflows/ci.yml/badge.svg)](https://github.com/a-shannon/ergo-private-ecash/actions/workflows/ci.yml)
+[![Privacy Visualizer](https://img.shields.io/badge/Interactive-Privacy%20Visualizer-10b981)](https://a-shannon.github.io/ergo-private-ecash/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+## Native Linkable Ring Signatures in 5 Lines of ErgoScript
+
+Standard ring OR proofs (`proveDlog(pk_0) || ... || proveDlog(pk_k)`) hide who signed, but cannot prevent the same key from spending twice without revealing which key spent. Ergo solves this **natively with zero SNARKs** by combining a Nothing-Up-My-Sleeve secondary `secp256k1` generator `H` (unknown `log_G(H)`), deterministic **Key Images** (`I = x · H`), native Chaum-Pedersen `proveDHTuple`, `atLeast(1, ...)`, and a 33-byte **`AvlTree InsertOnly (0x01)`** nullifier set:
+
+```scala
+// Proves in zero knowledge: exists i in ring : log_G(pk_i) == log_H(keyImage)
+atLeast(1, ringPks.map({ (pk: GroupElement) =>
+  proveDHTuple(groupGenerator, poolH, pk, keyImage)
+}))
+```
+
+- **Unlinkable Spend:** Ergo's native Sigma `CTHRESHOLD(1, ...)` protocol simulates the `N - 1` decoy `proveDHTuple` branches so no observer can distinguish which ring member withdrew.
+- **Unforgeable Double-Spend Prevention:** Each secret `x` has **exactly one** valid key image `I = x · H`. Inserting `blake2b256(I.getEncoded)` into `AvlTree InsertOnly (0x01)` guarantees every depositor withdraws at most once—and cannot fabricate a second key image.
+- **Gasless Relayer / Babel Fee Output:** The withdrawer can allocate `relayerFee <= maxRelayerFee` directly from the withdrawn note so a relayer pays miner fees without the spender ever attaching a personal fee-paying ERG UTXO.
+
+---
+
+## Two Plain-Purpose Privacy Contracts
+
+| Contract | Plain Role | ErgoTree Size | Measured Proof Size & Sigma v6 Block Cost |
+| :--- | :--- | ---: | ---: |
+| **`RingNotePool`** | Fixed-denomination ERG eCash pool (up to 16 ring members per pool). Enforces non-identity & unique deposit keys, native 1-of-N Linkable Ring Signatures (`I = x·H`), `InsertOnly (0x01)` AVL+ nullifier insertion, and bounded gasless relayer fee. | **574 B** | Deposit: **363** (`0.04%` of 1M)<br>1-of-8 Anon Withdraw: **448 B proof**, **6,217** (`0.62%` of 1M) |
+| **`AnonymousAgentVoucher`** | Unlinkable API / machine-payment voucher pool for AI agents. Redeems fixed-unit credits anonymously to any service provider while enforcing an on-chain 32-byte `OUTPUTS(1).R4 = serviceRequestHash` receipt and bounded Babel/relayer fee. | **599 B** | 1-of-4 Gasless API Redeem: **224 B proof**, **3,355** (`0.34%` of 1M) |
+
+> **Reference Node Parity:** Both contracts are verified **2/2 byte-for-byte identical** against the official Ergo v6 reference node (`ergo-6.0.3.jar` `/script/p2sAddress` `treeVersion = 3` and `/script/addressToTree`).
+
+---
+
+## Live Interactive Privacy Visualizer
+
+Explore **[What the Chain Observer Sees vs Reality](https://a-shannon.github.io/ergo-private-ecash/)**:
+- Toggle between **Public Blockchain Observer View** (flat `1/8 = 12.5%` uniform uncertainty across every depositor) and **Private Spender View** (which secret key generated `I = x · H`).
+- Test live adversarial attacks: **Double-Spend Same Key Image** (blocked by `InsertOnly AvlTree`), **Forge Alternate Key Image** (blocked by `proveDHTuple` soundness), **Outsider Non-Member** (blocked by `atLeast(1, ...)`), **Relayer Fee Skim**, and **Missing API Invoice Receipt**.
+
+---
+
+## Quick Start
+
+```bash
+# Run all Linkable Ring Signature & Anonymous Agent Voucher suites
+sbt test
+
+# Compile contracts, print mainnet P2S addresses & derived NUMS generator H
+sbt "run demo"
+
+# Optional: Verify 2/2 byte-for-byte parity against a local Ergo v6 reference node
+sbt "run node-parity http://127.0.0.1:9052"
+```
+
+---
+
+## Honest Privacy Boundaries & Limitations
+
+Real cryptographic privacy demands honesty about what is *and isn't* hidden:
+1. **Bounded Anonymity Set (`<= 16` per Pool Box):** Unlike SNARK-based accumulators (e.g. shielded Merkle trees of thousands of notes), native Sigma ring proofs scale linearly (`56 B` and `~770` cost per ring member). A 16-member ring gives `1-in-16` cryptographic unlinkability per pool without SNARKs; chaining multiple pool hops or larger ring partitions multiplies the set.
+2. **Metadata & Timing Correlation:** On-chain ring signatures do **not** defeat network-level IP correlation, immediate deposit-then-withdraw timing attacks, or unique non-standard relayer fees. Always use fixed denominations, wait for ring accumulation, and route submissions through an independent relayer / Tor.
+3. **Reference Status:** This repository is a reference specification, executable Sigma v6 test suite, and educational visualizer; it is **not** externally audited or deployed with live mainnet funds.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
