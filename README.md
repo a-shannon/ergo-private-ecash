@@ -34,6 +34,19 @@ atLeast(1, ringPks.map({ (pk: GroupElement) =>
 
 ---
 
+## Live On-Chain Ergo Testnet Proofs (Mined & Confirmed in Block `#670,421`!)
+
+Not just local simulations — a real **8-member `RingNotePool` (`574 B` ErgoTree, Singleton NFT `dc72d9555fa2eaf52748b6adf0d5d40e4ea1823362e3c0c56513cb93b897068c`)** was deployed, funded, and anonymously withdrawn on the live Ergo Testnet blockchain (verified on active Testnet tip `ergo-6.1.3` Block `#670,421`), AND a live **Double-Spend Attack** with the same Key Image was rejected directly by the Testnet node!
+
+| Step | Action | Mined Block | Sigma v6 Cost | Proof Size | Ergo Testnet TxId |
+| :--- | :--- | :---: | ---: | ---: | :--- |
+| **ECASH-1** | Mint Singleton Pool NFT & Seed 7 Keys (`0.72 tERG`) | `#670,421` | `403` (`0.04%`) | `56 B` | [`b3951227…bffcacc`](https://testnet.ergoplatform.com/en/transactions/b3951227e2646cc3cb7976f7fae86629116ea9b6b760ecad543fe5a27bffcacc) |
+| **ECASH-2** | Deposit `#8` (`mode=0L`, completes 8-member ring) | `#670,421` | `497` (`0.05%`) | **`0 B`** (pool in) | [`28da3937…fb85e31`](https://testnet.ergoplatform.com/en/transactions/28da39374192fe6be00743bd3250fc3f288ae006d1079f7e556e1834efb85e31) |
+| **ECASH-3** | **1-of-8 Gasless Anon Ring Withdraw (`mode=1L`, 0 SNARKs!)** | `#670,421` | **`6,217` (`0.62%`)** | **`448 B`** (`proveDHTuple` + `InsertOnly AVL+`) | [`999156e1…060cd1a6`](https://testnet.ergoplatform.com/en/transactions/999156e140b20b744254fa02ecb7e4c8d09f02fa0b7b42c6dddd0bf7060cd1a6) |
+| **ECASH-NEG** | **Live Double-Spend Attack (Same Key Image)** | Rejected | Blocked | **`HTTP 400`** | Live `ergo-6.1.3` node rejected (`Scripts of all transaction inputs should pass verification`) |
+
+---
+
 ## Live Interactive Privacy Visualizer
 
 Explore **[What the Chain Observer Sees vs Reality](https://a-shannon.github.io/ergo-private-ecash/)**:
