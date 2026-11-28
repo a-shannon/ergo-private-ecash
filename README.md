@@ -47,11 +47,12 @@ Not just local simulations — a real **8-member `RingNotePool` (`574 B` ErgoTre
 
 ---
 
-## Live Interactive Privacy Visualizer
+## Live Interactive Privacy Visualizer & 100% Pure-JS Browser Ring Prover
 
-Explore **[What the Chain Observer Sees vs Reality](https://a-shannon.github.io/ergo-private-ecash/)**:
-- Toggle between **Public Blockchain Observer View** (flat `1/8 = 12.5%` uniform uncertainty across every depositor) and **Private Spender View** (which secret key generated `I = x · H`).
-- Test live adversarial attacks: **Double-Spend Same Key Image** (blocked by `InsertOnly AvlTree`), **Forge Alternate Key Image** (blocked by `proveDHTuple` soundness), **Outsider Non-Member** (blocked by `atLeast(1, ...)`), **Relayer Fee Skim**, and **Missing API Invoice Receipt**.
+Explore **[Live Testnet Ring Mini-App & Privacy Visualizer](https://a-shannon.github.io/ergo-private-ecash/)**:
+- **Zero-Dependency Pure-JS Browser 1-of-N Ring Prover ([`docs/ergo-ring-prover.js`](docs/ergo-ring-prover.js) + [`docs/ergo-avl-prover.js`](docs/ergo-avl-prover.js)):** implements `secp256k1`, deterministic NUMS `deriveNumsGenerator`, `InsertOnly (0x01)` `BatchAVLProver`, `UnsignedErgoLikeTransaction.bytesToSign`, and native Ergo `COR(proveDHTuple)` Fiat-Shamir proofs (`448 B` for 1-of-8) completely in pure JavaScript — **verified `TRUE` directly inside Ergo's real Scala `SigmaPropVerifier 6.0.3` in CI (`JsRingProverParitySpec`)!**
+- **Live Testnet Deposit & Gasless Anon Withdraw:** inspect the live Block `#670,421` `RingNotePool`, deposit a fresh ephemeral note via **Nautilus EIP-12** (`0 B` pool proof), or sign & broadcast a **gasless 1-of-N anonymous withdrawal** right in your browser (zero Nautilus prompt on withdrawal, zero personal fee-UTXO linkage!).
+- Toggle between **Public Blockchain Observer View** (flat `1/8 = 12.5%` uniform uncertainty) and **Private Spender View**, and test all 5 adversarial attacks live.
 
 ---
 

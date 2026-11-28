@@ -13,14 +13,43 @@ import java.time.Duration
   */
 object PrivateEcashApp {
 
+  val TemplateSentinelNftHex: String =
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
   def main(args: Array[String]): Unit = {
     args.headOption.getOrElse("demo").toLowerCase match {
-      case "demo"        => runDemo()
-      case "node-parity" => runNodeParity(args.drop(1))
+      case "demo"               => runDemo()
+      case "print-js-templates" => runPrintJsTemplates()
+      case "node-parity"        => runNodeParity(args.drop(1))
       case other =>
-        System.err.println(s"Unknown command: $other (expected demo | node-parity <url>)")
+        System.err.println(s"Unknown command: $other (expected demo | print-js-templates | node-parity <url>)")
         sys.exit(1)
     }
+  }
+
+  private def runPrintJsTemplates(): Unit = {
+    val sentinel = Base16.decode(TemplateSentinelNftHex).get
+    val (_, poolBytes) = PrivateEcashContracts.compileV6(PrivateEcashContracts.RingNotePoolScript, PrivateEcashContracts.poolEnv(sentinel))
+    val poolHex = Base16.encode(poolBytes)
+    val count = poolHex.sliding(TemplateSentinelNftHex.length).count(_ == TemplateSentinelNftHex)
+    require(count == 1, s"Expected sentinel once in RingNotePool, got $count")
+
+    val poolH = RingCrypto.deriveNumsGenerator("ERGO_RING_NOTE_POOL_10ERG_V1")
+    val g     = RingCrypto.Generator
+    val pk1   = RingCrypto.publicKey(java.math.BigInteger.valueOf(7L))
+    val ki1   = RingCrypto.keyImage(java.math.BigInteger.valueOf(7L), poolH)
+    val dht   = sigma.data.ProveDHTuple(g, poolH, pk1, ki1)
+    val propTree  = sigma.ast.ErgoTree.withSegregation(sigma.ast.ErgoTree.ZeroHeader, sigma.ast.SigmaPropConstant(dht))
+    val propBytes = sigma.serialization.ErgoTreeSerializer.DefaultSerializer.serializeErgoTree(propTree)
+    val threshId  = sigmastate.ConjectureType.ThresholdConjecture.id
+    val orId      = sigmastate.ConjectureType.OrConjecture.id
+
+    println(s"RING_POOL_TEMPLATE_HEX=$poolHex")
+    println(s"POOL_H_HEX=${Base16.encode(RingCrypto.encodedPoint(poolH))}")
+    println(s"DHT_PROP_LEN=${propBytes.length}")
+    println(s"DHT_PROP_HEX=${Base16.encode(propBytes)}")
+    println(s"THRESH_ID=$threshId")
+    println(s"OR_ID=$orId")
   }
 
   private def runDemo(): Unit = {
