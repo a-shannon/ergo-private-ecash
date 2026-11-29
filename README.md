@@ -33,20 +33,22 @@ atLeast(1, ringPks.map({ (pk: GroupElement) =>
 > **8-Gate Hardening & Scaling Benchmarks (`sigma-state 6.0.3`):**
 > - **AST Verification (`ErgoTreeAstAnalyzer`):** `0 ERROR(s)` across both compiled contracts.
 > - **`AvlTree` Scaling (1-of-8 `RingNotePool` Withdraw):** `N=1`: `102 B` proof / `150 B` ContextExt / `6,352` cost (`0.64%`); `N=100`: `306 B` proof / `355 B` ContextExt / `6,365` cost (`0.64%`); `N=1,000`: `409 B` proof / `458 B` ContextExt / `6,373` cost (`0.64%`).
-> - **Reference Node Parity:** Verified against official Ergo v6 reference compiler (`treeVersion = 3`); historical Block `#670,421` Testnet proofs below were mined on v1 (`574 B` `RingNotePool`).
+> - **Reference Node Parity:** Verified against official Ergo v6 reference compiler (`treeVersion = 3`); live Block `#672,939` Testnet proofs below run the exact hardened v2 (`753 B`) `RingNotePool` bytecode (superseding the earlier `#670,421` v1 `574 B` deployment).
 
 ---
 
-## Live On-Chain Ergo Testnet Proofs (Mined & Confirmed in Block `#670,421`!)
+## Live On-Chain Ergo Testnet Proofs (Hardened v2 `753 B` Mined in Block `#672,939`!)
 
-Not just local simulations — a real **8-member `RingNotePool` (`574 B` ErgoTree, Singleton NFT `dc72d9555fa2eaf52748b6adf0d5d40e4ea1823362e3c0c56513cb93b897068c`)** was deployed, funded, and anonymously withdrawn on the live Ergo Testnet blockchain (verified on active Testnet tip `ergo-6.1.3` Block `#670,421`), AND a live **Double-Spend Attack** with the same Key Image was rejected directly by the Testnet node!
+Not just local simulations — our **8-member hardened v2 `RingNotePool` (`753 B` ErgoTree with `poolH != G`, `InsertOnly` 4-field AVL+, `INPUTS(0)` pin & two-sided bounds; Singleton NFT `2c5c8b5ff6d970b52da9cef86d20787a4cf9b2aff0fd3dbe5a9c3204e4f1898f`)** was deployed, funded, and anonymously withdrawn live on `ergo-6.1.3` Testnet Block **`#672,939`**, AND a live **Double-Spend Attack** replaying the exact same Key Image was rejected directly by the Testnet node!
 
 | Step | Action | Mined Block | Sigma v6 Cost | Proof Size | Ergo Testnet TxId |
 | :--- | :--- | :---: | ---: | ---: | :--- |
-| **ECASH-1** | Mint Singleton Pool NFT & Seed 7 Keys (`0.72 tERG`) | `#670,421` | `403` (`0.04%`) | `56 B` | [`b3951227…bffcacc`](https://testnet.ergoplatform.com/en/transactions/b3951227e2646cc3cb7976f7fae86629116ea9b6b760ecad543fe5a27bffcacc) |
-| **ECASH-2** | Deposit `#8` (`mode=0L`, completes 8-member ring) | `#670,421` | `497` (`0.05%`) | **`0 B`** (pool in) | [`28da3937…fb85e31`](https://testnet.ergoplatform.com/en/transactions/28da39374192fe6be00743bd3250fc3f288ae006d1079f7e556e1834efb85e31) |
-| **ECASH-3** | **1-of-8 Gasless Anon Ring Withdraw (`mode=1L`, 0 SNARKs!)** | `#670,421` | **`6,217` (`0.62%`)** | **`448 B`** (`proveDHTuple` + `InsertOnly AVL+`) | [`999156e1…060cd1a6`](https://testnet.ergoplatform.com/en/transactions/999156e140b20b744254fa02ecb7e4c8d09f02fa0b7b42c6dddd0bf7060cd1a6) |
-| **ECASH-NEG** | **Live Double-Spend Attack (Same Key Image)** | Rejected | Blocked | **`HTTP 400`** | Live `ergo-6.1.3` node rejected (`Scripts of all transaction inputs should pass verification`) |
+| **V2-ECASH-1** | Mint Hardened v2 Pool NFT & Seed 7 Keys (`0.72 tERG`) | `#672,939` | `403` (`0.04%`) | `56 B` | [`bfc5b9dc…953b1ef9`](https://testnet.ergoplatform.com/en/transactions/bfc5b9dcd94a040243be03338a7386a13164318426a8dcd214ac76ee953b1ef9) |
+| **V2-ECASH-2** | Deposit `#8` (`mode=0L`, completes 8-member ring) | `#672,939` | `617` (`0.06%`) | **`0 B`** (pool in) | [`c52b9a1c…16aaa9906`](https://testnet.ergoplatform.com/en/transactions/c52b9a1c1b29923313b29e397c8493273be351df477e80a292d281f16aaa9906) |
+| **V2-ECASH-3** | **1-of-8 Gasless Anon Ring Withdraw (`mode=1L`, 0 SNARKs!)** | `#672,939` | **`6,352` (`0.64%`)** | **`448 B`** (`proveDHTuple` + `InsertOnly AVL+`) | [`c4d72fb2…7a74fac7d`](https://testnet.ergoplatform.com/en/transactions/c4d72fb22abdc50d9f88ca5e1a7be9067a91ecef5db05e75e9d231c7a74fac7d) |
+| **V2-ECASH-NEG** | **Live Double-Spend Attack (Same Key Image)** | Rejected | Blocked | **`HTTP 400`** | Live `ergo-6.1.3` node rejected (`Scripts of all transaction inputs should pass verification`) |
+
+*(Earlier v1 `574 B` Block `#670,421` proofs remain archived on-chain: [`b3951227…`](https://testnet.ergoplatform.com/en/transactions/b3951227e2646cc3cb7976f7fae86629116ea9b6b760ecad543fe5a27bffcacc), [`28da3937…`](https://testnet.ergoplatform.com/en/transactions/28da39374192fe6be00743bd3250fc3f288ae006d1079f7e556e1834efb85e31), [`999156e1…`](https://testnet.ergoplatform.com/en/transactions/999156e140b20b744254fa02ecb7e4c8d09f02fa0b7b42c6dddd0bf7060cd1a6).)*
 
 ---
 
@@ -54,7 +56,7 @@ Not just local simulations — a real **8-member `RingNotePool` (`574 B` ErgoTre
 
 Explore **[Live Testnet Ring Mini-App & Privacy Visualizer](https://a-shannon.github.io/ergo-private-ecash/)**:
 - **Zero-Dependency Pure-JS Browser 1-of-N Ring Prover ([`docs/ergo-ring-prover.js`](docs/ergo-ring-prover.js) + [`docs/ergo-avl-prover.js`](docs/ergo-avl-prover.js)):** implements `secp256k1`, deterministic NUMS `deriveNumsGenerator`, `InsertOnly (0x01)` `BatchAVLProver`, `UnsignedErgoLikeTransaction.bytesToSign`, and native Ergo `COR(proveDHTuple)` Fiat-Shamir proofs (`448 B` for 1-of-8) completely in pure JavaScript — **verified `TRUE` directly inside Ergo's real Scala `SigmaPropVerifier 6.0.3` in CI (`JsRingProverParitySpec`)!**
-- **Live Testnet Deposit & Gasless Anon Withdraw:** inspect the live Block `#670,421` `RingNotePool`, deposit a fresh ephemeral note via **Nautilus EIP-12** (`0 B` pool proof), or sign & broadcast a **gasless 1-of-N anonymous withdrawal** right in your browser (zero Nautilus prompt on withdrawal, zero personal fee-UTXO linkage!).
+- **Live Testnet Deposit & Gasless Anon Withdraw:** inspect the live hardened v2 Block `#672,939` `RingNotePool`, deposit a fresh ephemeral note via **Nautilus EIP-12** (`0 B` pool proof), or sign & broadcast a **gasless 1-of-N anonymous withdrawal** right in your browser (zero Nautilus prompt on withdrawal, zero personal fee-UTXO linkage!).
 - Toggle between **Public Blockchain Observer View** (flat `1/8 = 12.5%` uniform uncertainty) and **Private Spender View**, and test all 5 adversarial attacks live.
 
 ---
