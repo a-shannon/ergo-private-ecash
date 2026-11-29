@@ -60,10 +60,10 @@
       Explore how Ergo's native <code>atLeast(1, ring.map(proveDHTuple(G, H, pk, I)))</code> hides the spender inside an 8-member anonymity ring while mathematically guaranteeing every depositor can withdraw at most once—and letting AI agents pay API invoices gaslessly!
     </p>
     <div class="metrics">
-      <div class="metric"><div class="k">RingNotePool (1-of-8)</div><div class="v">448 B proof</div><div class="s">574 B tree · 6,217 cost (0.62%)</div></div>
-      <div class="metric"><div class="k">AnonymousAgentVoucher (1-of-4)</div><div class="v">224 B proof</div><div class="s">599 B tree · 3,355 cost (0.34%)</div></div>
-      <div class="metric"><div class="k">Double-Spend Defense</div><div class="v">InsertOnly 0x01</div><div class="s">33-byte AVL+ key-image set</div></div>
-      <div class="metric"><div class="k">Trusted Setup / SNARKs</div><div class="v">ZERO</div><div class="s">NUMS H on secp256k1</div></div>
+      <div class="metric"><div class="k">RingNotePool (1-of-8)</div><div class="v">448 B proof</div><div class="s">753 B v2 tree (574 B #670,421 v1) · 6,352 cost (0.64%)</div></div>
+      <div class="metric"><div class="k">AnonymousAgentVoucher (1-of-4)</div><div class="v">224 B proof</div><div class="s">778 B tree · 3,492 cost (0.35%)</div></div>
+      <div class="metric"><div class="k">Double-Spend Defense</div><div class="v">InsertOnly 0x01</div><div class="s">33-byte AVL+ key-image set (1k entries: 409 B)</div></div>
+      <div class="metric"><div class="k">Trusted Setup / SNARKs</div><div class="v">ZERO</div><div class="s">NUMS H on secp256k1 · 0 AST ERRORs</div></div>
     </div>
   </div>
 </header>
@@ -72,7 +72,7 @@
   <div class="card" style="margin-bottom:18px;border-color:rgba(16,185,129,0.55);background:linear-gradient(135deg,rgba(16,185,129,0.12),var(--panel2));">
     <h2 style="margin-bottom:6px;color:#6ee7b7;">✔ LIVE ON-CHAIN PROOF — Mined &amp; Confirmed in Ergo Testnet Block <code>#670,421</code></h2>
     <p style="margin:0 0 10px;color:var(--muted);font-size:13.5px;">
-      Real <strong>1-of-8 Gasless Anonymous Linkable Ring Signature Withdrawal</strong> (<code>448 B</code> native <code>proveDHTuple</code> + <code>InsertOnly AVL+</code> nullifier, <code>0.62%</code> block cost, ZERO SNARKs, ZERO personal fee input) mined on live Ergo Testnet — and a live <strong>Double-Spend</strong> attempt reusing the same Key Image was rejected by <code>ergo-6.1.3</code> with <code>HTTP 400</code>!
+      Real <strong>1-of-8 Gasless Anonymous Linkable Ring Signature Withdrawal</strong> (<code>448 B</code> native <code>proveDHTuple</code> + <code>InsertOnly AVL+</code> nullifier, <code>0.62%</code> block cost on v1 <code>574 B</code> contract, ZERO SNARKs, ZERO personal fee input) mined on live Ergo Testnet — and a live <strong>Double-Spend</strong> attempt reusing the same Key Image was rejected by <code>ergo-6.1.3</code> with <code>HTTP 400</code>! (Repo source hardened to v2 <code>753 B</code> after 8-Gate audit; live inspection queries by singleton NFT via <code>byTokenId</code>.)
     </p>
     <div class="btn-row" style="margin:0;">
       <a class="btn" href="https://testnet.ergoplatform.com/en/transactions/999156e140b20b744254fa02ecb7e4c8d09f02fa0b7b42c6dddd0bf7060cd1a6" target="_blank" rel="noopener">★ 1-of-8 Anon Withdraw · 448 B (#670,421) ↗</a>
@@ -84,9 +84,22 @@
   <!-- LIVE TESTNET NAUTILUS + PURE-JS 1-OF-N RING PROVER MINI-APP -->
   <div class="card" style="margin-bottom:18px;border-color:rgba(56,189,248,0.55);">
     <h2 style="margin-bottom:6px;color:#7dd3fc;">★ Live Testnet Mini-App — Deposit (Nautilus) &amp; 100% Browser Gasless Ring Withdraw (Pure-JS Prover)</h2>
-    <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+    <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">
       Powered by zero-dependency pure-JS <code>ergo-ring-prover.js</code> + <code>ergo-avl-prover.js</code> (verified <strong>TRUE</strong> on real Scala <code>SigmaPropVerifier 6.0.3</code> in CI: exact <code>448 B</code> 1-of-8 proof, exact <code>InsertOnly AVL+</code> nullifier, zero WASM, zero backend!). Strictly <strong>Ergo Testnet-only</strong>.
     </p>
+    <div id="ecash-endpoint-banner" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(245,158,11,0.55);background:rgba(245,158,11,0.12);font-size:12.5px;color:#fde68a;">
+      <strong>Endpoint Notice (Gate 6):</strong> Public Testnet Explorer (<code>api-testnet.ergoplatform.com</code>) is currently stalled near block <code>#666,327</code> — behind our live Block <code>#670,421</code> pool! Switch to <strong>Local Node (<code>http://127.0.0.1:9052</code>)</strong> (works even on <code>https://</code> via W3C Secure Context) or <strong>Public 6.1.3 Node (<code>http://176.9.15.237:9052</code>)</strong> when running over <code>http://</code>/local file.
+    </div>
+    <div class="btn-row" style="margin-top:0;margin-bottom:10px;align-items:center;">
+      <span style="font-size:12px;color:var(--muted);font-weight:700;">Testnet Endpoint:</span>
+      <button class="btn sec" id="ep-btn-local" onclick="selectEndpoint('local')">Local Node (127.0.0.1:9052)</button>
+      <button class="btn sec" id="ep-btn-pubnode" onclick="selectEndpoint('pubnode')">Public 6.1.3 Node (176.9.15.237:9052)</button>
+      <button class="btn sec" id="ep-btn-explorer" onclick="selectEndpoint('explorer')">Testnet Explorer (api-testnet)</button>
+      <span id="ep-active-label" style="font-family:var(--mono);font-size:11.5px;color:#7dd3fc;"></span>
+    </div>
+    <div id="ecash-mixed-warn" style="display:none;margin:0 0 10px;padding:9px 12px;border-radius:9px;border:1px solid rgba(239,68,68,0.55);background:rgba(239,68,68,0.14);font-size:12px;color:#fecaca;">
+      <strong>HTTPS Mixed Content Warning:</strong> This page is loaded over <code>https://</code>, so browsers block remote plain-HTTP requests to <code>http://176.9.15.237:9052</code>. Use <strong>Local Node (<code>http://127.0.0.1:9052</code>)</strong> (allowed as a W3C Secure Context) or open <code>docs/index.html</code> locally / query via <code>curl http://176.9.15.237:9052/blockchain/box/unspent/byTokenId/dc72d9555fa2eaf52748b6adf0d5d40e4ea1823362e3c0c56513cb93b897068c</code>.
+    </div>
     <div class="grid2" style="margin-bottom:0;">
       <div>
         <div class="btn-row" style="margin-top:0;">
@@ -157,7 +170,14 @@
 <script>
 // === LIVE TESTNET RING POOL MINI-APP (NAUTILUS DEPOSIT + PURE-JS 1-OF-N GASLESS WITHDRAW) ===
 const LIVE_POOL_NFT = 'dc72d9555fa2eaf52748b6adf0d5d40e4ea1823362e3c0c56513cb93b897068c';
+const DEPLOYED_HEIGHT = 670421;
 const LIVE_SPENT_KEY_IMAGES = ['0319463663600d86715b2f678f0eb15f8168966df41896486ea1a92faaa94b094c'];
+const ENDPOINTS = {
+  local:    { label: 'Local 6.1.x Node',       kind: 'node',     base: 'http://127.0.0.1:9052' },
+  pubnode:  { label: 'Public 6.1.3 Node',      kind: 'node',     base: 'http://176.9.15.237:9052' },
+  explorer: { label: 'Public Testnet Explorer', kind: 'explorer', base: 'https://api-testnet.ergoplatform.com' }
+};
+let ACTIVE_EP_KEY = (typeof location !== 'undefined' && location.protocol === 'https:') ? 'local' : 'pubnode';
 let ECASH_NET = null;
 let ECASH_WALLET = null;
 let ECASH_POOL_STATE = null;
@@ -165,6 +185,67 @@ let ECASH_NOTE = null;
 let ECASH_DEPOSITED_BOX = null;
 
 function setEcashLog(msg) { document.getElementById('ecash-live-log').textContent = msg; }
+
+function selectEndpoint(key) {
+  if (!ENDPOINTS[key]) return;
+  ACTIVE_EP_KEY = key;
+  const ep = ENDPOINTS[key];
+  const isHttps = typeof location !== 'undefined' && location.protocol === 'https:';
+  const mixedBlocked = isHttps && ep.base.startsWith('http://') && !ep.base.startsWith('http://127.0.0.1');
+  const warnEl = document.getElementById('ecash-mixed-warn');
+  if (warnEl) warnEl.style.display = mixedBlocked ? 'block' : 'none';
+  const lblEl = document.getElementById('ep-active-label');
+  if (lblEl) lblEl.textContent = `Active: ${ep.label} (${ep.base})`;
+  ['local', 'pubnode', 'explorer'].forEach(k => {
+    const b = document.getElementById('ep-btn-' + k);
+    if (b) b.className = k === key ? 'btn' : 'btn sec';
+  });
+}
+
+function updateLagBanner(height, ep) {
+  const banner = document.getElementById('ecash-endpoint-banner');
+  if (!banner) return;
+  if (height < DEPLOYED_HEIGHT) {
+    banner.style.borderColor = 'rgba(239,68,68,0.6)';
+    banner.style.background = 'rgba(239,68,68,0.14)';
+    banner.style.color = '#fecaca';
+    banner.innerHTML =
+      `<strong>⚠ ENDPOINT LAG DETECTED:</strong> <code>${ep.base}</code> is at block <code>#${height.toLocaleString()}</code> — ` +
+      `<strong>${(DEPLOYED_HEIGHT - height).toLocaleString()} blocks behind</strong> live pool deployment <code>#${DEPLOYED_HEIGHT.toLocaleString()}</code>! ` +
+      `<code>api-testnet.ergoplatform.com</code> is stalled near <code>#666,327</code>; switch to <strong>Local Node (127.0.0.1:9052)</strong> or <strong>Public 6.1.3 Node (176.9.15.237:9052)</strong>.`;
+  } else {
+    banner.style.borderColor = 'rgba(16,185,129,0.55)';
+    banner.style.background = 'rgba(16,185,129,0.12)';
+    banner.style.color = '#a7f3d0';
+    banner.innerHTML =
+      `<strong>✔ SYNCED TESTNET ENDPOINT:</strong> <code>${ep.base}</code> is at tip <code>#${height.toLocaleString()}</code> ` +
+      `(&ge; deployed block <code>#${DEPLOYED_HEIGHT.toLocaleString()}</code>). Singleton lookup uses <code>byTokenId</code>.`;
+  }
+}
+
+async function fetchEndpointHeight(ep) {
+  if (ep.kind === 'node') {
+    const r = await fetch(`${ep.base}/info`);
+    if (!r.ok) throw new Error(`HTTP ${r.status} from ${ep.base}/info`);
+    const j = await r.json();
+    return Number(j.fullHeight || j.headersHeight || 0);
+  }
+  const r = await fetch(`${ep.base}/api/v1/networkState`);
+  if (!r.ok) throw new Error(`HTTP ${r.status} from ${ep.base}/api/v1/networkState`);
+  const j = await r.json();
+  return Number(j.height || 0);
+}
+
+async function fetchLiveBoxByTokenId(tokenId, ep) {
+  const url = ep.kind === 'node'
+    ? `${ep.base}/blockchain/box/unspent/byTokenId/${tokenId}?offset=0&limit=5`
+    : `${ep.base}/api/v1/boxes/unspent/byTokenId/${tokenId}?offset=0&limit=5`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status} querying byTokenId at ${ep.base}`);
+  const j = await r.json();
+  const items = Array.isArray(j) ? j : (j.items || []);
+  return items.find(b => (b.assets || []).some(a => a.tokenId === tokenId)) || null;
+}
 
 function genFreshNote() {
   ECASH_NOTE = window.ErgoRingProver.generateFreshNoteKey();
@@ -178,17 +259,24 @@ function genFreshNote() {
 }
 
 async function inspectLivePool() {
+  const ep = ENDPOINTS[ACTIVE_EP_KEY] || ENDPOINTS.explorer;
   try {
-    setEcashLog('Probing Ergo Testnet endpoints & fetching live RingNotePool NFT ' + LIVE_POOL_NFT.slice(0, 14) + '...');
-    ECASH_NET = await window.ErgoTestnetKit.fetchBestNetworkState();
-    const poolTree = window.ErgoRingProver.poolErgoTreeHex(LIVE_POOL_NFT);
-    const poolAddr = window.ErgoTestnetKit.encodeP2S(poolTree, 'testnet');
-    const page = await window.ErgoTestnetKit.fetchUnspentBoxes(poolAddr, ECASH_NET.apiBase, 10);
-    const box = (page.items || []).find(b => (b.assets || []).some(a => a.tokenId === LIVE_POOL_NFT));
+    setEcashLog(`Querying ${ep.label} (${ep.base}) via byTokenId(${LIVE_POOL_NFT.slice(0, 14)}...)...`);
+    const height = await fetchEndpointHeight(ep);
+    ECASH_NET = { height, apiBase: ep.base, kind: ep.kind };
+    updateLagBanner(height, ep);
+    const box = await fetchLiveBoxByTokenId(LIVE_POOL_NFT, ep);
     if (!box) {
-      setEcashLog(`Network tip #${ECASH_NET.height} (${ECASH_NET.apiBase}).\nLive #670,421 pool box not indexed on this endpoint yet (try local node 127.0.0.1:9052 or Testnet Explorer).`);
+      setEcashLog(
+        `Endpoint tip #${height} (${ep.base}).\n` +
+        (height < DEPLOYED_HEIGHT
+          ? `⚠ Endpoint lags behind Block #${DEPLOYED_HEIGHT} (public api-testnet is stalled near #666,327).\nSwitch to Local Node (127.0.0.1:9052) or Public 6.1.3 Node (176.9.15.237:9052) above!`
+          : `Live singleton NFT ${LIVE_POOL_NFT} not found in unspent set on ${ep.base}.`)
+      );
       return;
     }
+    const poolTree = box.ergoTree || window.ErgoRingProver.poolErgoTreeHex(LIVE_POOL_NFT);
+    const poolAddr = window.ErgoTestnetKit.encodeP2S(poolTree, 'testnet');
     const r4Hex = window.ErgoTestnetKit.regHex(box, 'R4');
     const r5Hex = window.ErgoTestnetKit.regHex(box, 'R5');
     const r6Hex = window.ErgoTestnetKit.regHex(box, 'R6');
@@ -201,8 +289,9 @@ async function inspectLivePool() {
       denom: meta[0], maxFee: meta[1], deposits: meta[2], withdrawals: meta[3]
     };
     setEcashLog(
-      `✔ LIVE RING NOTE POOL FOUND ON ERGO TESTNET (tip #${ECASH_NET.height})!\n` +
+      `✔ LIVE RING NOTE POOL FOUND VIA byTokenId (tip #${height} on ${ep.label})!\n` +
       `  BoxId        : ${box.boxId}\n` +
+      `  ErgoTree Len : ${poolTree.length / 2} B\n` +
       `  Balance      : ${(Number(box.value) / 1e9).toFixed(4)} tERG\n` +
       `  Denomination : ${(Number(meta[0]) / 1e9).toFixed(4)} tERG | Max Relayer Fee: ${(Number(meta[1]) / 1e9).toFixed(4)} tERG\n` +
       `  Ring Size    : ${ringPks.length} / 16 depositors (${meta[2]} deposits, ${meta[3]} withdrawals)\n` +
@@ -211,13 +300,20 @@ async function inspectLivePool() {
     );
     document.getElementById('btn-ecash-deposit').disabled = !(ECASH_WALLET && ringPks.length < 16);
   } catch (e) {
-    setEcashLog('Inspect error: ' + (e.message || e));
+    const isHttps = typeof location !== 'undefined' && location.protocol === 'https:';
+    const hint = (isHttps && ep.base.startsWith('http://') && !ep.base.startsWith('http://127.0.0.1'))
+      ? '\nHint: Browser blocked Mixed Content (https -> http). Switch to Local Node (127.0.0.1:9052) or open docs/index.html locally.'
+      : (ACTIVE_EP_KEY === 'local' ? '\nHint: Start local Ergo Testnet node on 127.0.0.1:9052 or switch endpoint above.' : '');
+    setEcashLog(`Inspect error on ${ep.base}: ${e.message || e}${hint}`);
   }
 }
 
 async function connectEcashNautilus() {
+  const ep = ENDPOINTS[ACTIVE_EP_KEY] || ENDPOINTS.explorer;
   try {
-    ECASH_NET = await window.ErgoTestnetKit.fetchBestNetworkState();
+    const height = await fetchEndpointHeight(ep);
+    ECASH_NET = { height, apiBase: ep.base, kind: ep.kind };
+    updateLagBanner(height, ep);
     ECASH_WALLET = await window.ErgoTestnetKit.connectNautilus({ requireTestnet: true });
     if (!document.getElementById('ecash-recipient').value.trim()) {
       document.getElementById('ecash-recipient').value = ECASH_WALLET.changeAddress;
@@ -434,6 +530,7 @@ function agentRedeem(withReceipt) {
 renderRing();
 doWithdraw();
 genFreshNote();
+selectEndpoint(ACTIVE_EP_KEY);
 </script>
 </body>
 </html>

@@ -25,12 +25,15 @@ atLeast(1, ringPks.map({ (pk: GroupElement) =>
 
 ## Two Plain-Purpose Privacy Contracts
 
-| Contract | Plain Role | ErgoTree Size | Measured Proof Size & Sigma v6 Block Cost |
-| :--- | :--- | ---: | ---: |
-| **`RingNotePool`** | Fixed-denomination ERG eCash pool (up to 16 ring members per pool). Enforces non-identity & unique deposit keys, native 1-of-N Linkable Ring Signatures (`I = x·H`), `InsertOnly (0x01)` AVL+ nullifier insertion, and bounded gasless relayer fee. | **574 B** | Deposit: **363** (`0.04%` of 1M)<br>1-of-8 Anon Withdraw: **448 B proof**, **6,217** (`0.62%` of 1M) |
-| **`AnonymousAgentVoucher`** | Unlinkable API / machine-payment voucher pool for AI agents. Redeems fixed-unit credits anonymously to any service provider while enforcing an on-chain 32-byte `OUTPUTS(1).R4 = serviceRequestHash` receipt and bounded Babel/relayer fee. | **599 B** | 1-of-4 Gasless API Redeem: **224 B proof**, **3,355** (`0.34%` of 1M) |
+| Contract | Plain Role | ErgoTree Size | Worst-Case `ErgoBox` | Measured Proof Size & Sigma v6 Block Cost |
+| :--- | :--- | ---: | ---: | ---: |
+| **`RingNotePool`** | Fixed-denomination ERG eCash pool (up to 16 ring members per pool). Enforces non-identity/non-`G` NUMS `poolH`, `InsertOnly (0x01)` AVL+ schema (`keyLen=32, valLen=1`), two-sided `denom`/`maxFee`/`deposits` bounds, `INPUTS(0)` pinning, native 1-of-N Linkable Ring Signatures (`I = x·H`), and bounded gasless relayer fee. | **753 B** (hardened v2; `#670,421` live v1 = `574 B`) | **1,446 B** (`<= 4,096 B`) | Deposit: **483** (`0.05%` of 1M)<br>1-of-8 Anon Withdraw: **448 B proof**, **6,352** (`0.64%` of 1M) |
+| **`AnonymousAgentVoucher`** | Unlinkable API / machine-payment voucher pool for AI agents. Redeems fixed-unit credits anonymously to any service provider while enforcing an on-chain 32-byte `OUTPUTS(1).R4 = serviceRequestHash` receipt, `InsertOnly (0x01)` AVL+ schema, and bounded Babel/relayer fee. | **778 B** | **1,471 B** (`<= 4,096 B`) | 1-of-4 Gasless API Redeem: **224 B proof**, **3,492** (`0.35%` of 1M) |
 
-> **Reference Node Parity:** Both contracts are verified **2/2 byte-for-byte identical** against the official Ergo v6 reference node (`ergo-6.0.3.jar` `/script/p2sAddress` `treeVersion = 3` and `/script/addressToTree`).
+> **8-Gate Hardening & Scaling Benchmarks (`sigma-state 6.0.3`):**
+> - **AST Verification (`ErgoTreeAstAnalyzer`):** `0 ERROR(s)` across both compiled contracts.
+> - **`AvlTree` Scaling (1-of-8 `RingNotePool` Withdraw):** `N=1`: `102 B` proof / `150 B` ContextExt / `6,352` cost (`0.64%`); `N=100`: `306 B` proof / `355 B` ContextExt / `6,365` cost (`0.64%`); `N=1,000`: `409 B` proof / `458 B` ContextExt / `6,373` cost (`0.64%`).
+> - **Reference Node Parity:** Verified against official Ergo v6 reference compiler (`treeVersion = 3`); historical Block `#670,421` Testnet proofs below were mined on v1 (`574 B` `RingNotePool`).
 
 ---
 
